@@ -1,26 +1,400 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --background: #0a0a0a;
+  --foreground: #e0e0e0;
+  --neon-green: #00ff41;
+  --neon-pink: #ff00ff;
+  --neon-cyan: #00ffff;
+  --terminal-green: #0f0;
+  --grid-color: rgba(0, 255, 65, 0.1);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: 'Courier New', monospace;
+  overflow-x: hidden;
 }
+
+/* CRT Scanline effect */
+.scanlines {
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.15),
+    rgba(0, 0, 0, 0.15) 1px,
+    transparent 1px,
+    transparent 2px
+  );
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* CRT flicker animation */
+@keyframes crt-flicker {
+  0% { opacity: 0.97; }
+  50% { opacity: 1; }
+  100% { opacity: 0.98; }
+}
+
+.crt-flicker {
+  animation: crt-flicker 0.15s infinite;
+}
+
+/* Film grain overlay */
+@keyframes grain-anim {
+  0%, 100% { transform: translate(0, 0); }
+  10% { transform: translate(-5%, -10%); }
+  20% { transform: translate(-10%, 5%); }
+  30% { transform: translate(5%, -10%); }
+  40% { transform: translate(-10%, 10%); }
+  50% { transform: translate(-5%, 5%); }
+  60% { transform: translate(10%, -5%); }
+  70% { transform: translate(5%, 10%); }
+  80% { transform: translate(-10%, 5%); }
+  90% { transform: translate(10%, -10%); }
+}
+
+.film-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.4'/%3E%3C/svg%3E");
+  opacity: 0.15;
+  animation: grain-anim 0.5s steps(10) infinite;
+}
+
+/* Vertical static line animation */
+@keyframes vertical-line-anim {
+  0%, 100% { opacity: 0.05; height: 20%; }
+  50% { opacity: 0.15; height: 100%; }
+}
+
+.vertical-line {
+  animation: vertical-line-anim 0.5s ease-in-out infinite;
+}
+
+/* Glitch effect */
+@keyframes glitch {
+  0% {
+    transform: translate(0);
+    clip-path: inset(0 0 0 0);
+  }
+  20% {
+    transform: translate(-2px, 2px);
+    clip-path: inset(20% 0 60% 0);
+  }
+  40% {
+    transform: translate(2px, -2px);
+    clip-path: inset(60% 0 20% 0);
+  }
+  60% {
+    transform: translate(-2px, -2px);
+    clip-path: inset(40% 0 40% 0);
+  }
+  80% {
+    transform: translate(2px, 2px);
+    clip-path: inset(80% 0 10% 0);
+  }
+  100% {
+    transform: translate(0);
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.glitch {
+  animation: glitch 5s infinite;
+  position: relative;
+}
+
+.glitch::before,
+.glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.glitch::before {
+  animation: glitch 1.5s infinite;
+  clip-path: inset(0 0 60% 0);
+  color: var(--neon-cyan);
+  z-index: -1;
+}
+
+.glitch::after {
+  animation: glitch 2s infinite reverse;
+  clip-path: inset(60% 0 0 0);
+  color: var(--neon-pink);
+  z-index: -2;
+}
+
+/* Subtle glitch for titles */
+.glitch-subtle {
+  position: relative;
+}
+
+.glitch-subtle::before,
+.glitch-subtle::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.3;
+}
+
+.glitch-subtle::before {
+  animation: glitch 3s infinite;
+  clip-path: inset(0 0 80% 0);
+  color: rgba(0, 255, 255, 0.5);
+  z-index: -1;
+}
+
+.glitch-subtle::after {
+  animation: glitch 4s infinite reverse;
+  clip-path: inset(80% 0 0 0);
+  color: rgba(255, 0, 255, 0.5);
+  z-index: -2;
+}
+
+/* Subtle CRT flicker */
+.crt-subtle {
+  animation: crt-flicker 0.3s infinite;
+}
+
+/* Subtle logo glitch */
+.glitch-logo {
+  position: relative;
+}
+
+.glitch-logo::before,
+.glitch-logo::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.2;
+}
+
+.glitch-logo::before {
+  animation: glitch 4s infinite;
+  clip-path: inset(0 0 70% 0);
+  color: rgba(0, 255, 255, 0.4);
+  z-index: -1;
+}
+
+.glitch-logo::after {
+  animation: glitch 5s infinite reverse;
+  clip-path: inset(70% 0 0 0);
+  color: rgba(255, 0, 255, 0.4);
+  z-index: -2;
+}
+
+/* Neon glow */
+.neon-text {
+  text-shadow:
+    0 0 5px var(--neon-green),
+    0 0 10px var(--neon-green),
+    0 0 20px var(--neon-green),
+    0 0 40px var(--neon-green);
+}
+
+.neon-pink {
+  text-shadow:
+    0 0 5px var(--neon-pink),
+    0 0 10px var(--neon-pink),
+    0 0 20px var(--neon-pink);
+}
+
+/* Grid background */
+.cyber-grid {
+  background-image:
+    linear-gradient(var(--grid-color) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+  background-size: 50px 50px;
+  animation: grid-move 20s linear infinite;
+}
+
+@keyframes grid-move {
+  0% { transform: perspective(500px) rotateX(60deg) translateY(0); }
+  100% { transform: perspective(500px) rotateX(60deg) translateY(50px); }
+}
+
+/* Typing cursor */
+@keyframes blink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0; }
+}
+
+.typing-cursor::after {
+  content: '█';
+  animation: blink 1s infinite;
+  color: var(--neon-green);
+}
+
+/* Button hover effect */
+.cyber-button {
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.cyber-button::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(0, 255, 65, 0.3), transparent);
+  transition: left 0.5s ease;
+}
+
+.cyber-button:hover::before {
+  left: 100%;
+}
+
+.cyber-button:hover {
+  box-shadow:
+    0 0 20px var(--neon-green),
+    inset 0 0 20px rgba(0, 255, 65, 0.1);
+}
+
+/* Terminal window */
+.terminal-window {
+  background: rgba(10, 10, 10, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow:
+    0 0 20px rgba(255, 255, 255, 0.15),
+    inset 0 0 30px rgba(255, 255, 255, 0.05);
+}
+
+/* Data stream animation */
+@keyframes data-stream {
+  0% { transform: translateY(-100%); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateY(100%); opacity: 0; }
+}
+
+.data-stream {
+  animation: data-stream 3s linear infinite;
+}
+
+/* Subtle star twinkle */
+@keyframes star-twinkle-anim {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 0.8; }
+}
+
+.star-twinkle {
+  animation: star-twinkle-anim 3s ease-in-out infinite;
+}
+
+/* RGB glitch overlay */
+@keyframes rgb-glitch-anim {
+  0%, 90%, 100% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+  92% {
+    opacity: 0.1;
+    transform: translateX(-2px);
+    background: linear-gradient(90deg, rgba(255,0,0,0.1) 0%, transparent 50%, rgba(0,0,255,0.1) 100%);
+  }
+  94% {
+    opacity: 0;
+    transform: translateX(2px);
+  }
+  96% {
+    opacity: 0.08;
+    transform: translateX(-1px);
+    background: linear-gradient(90deg, rgba(0,255,255,0.1) 0%, transparent 50%, rgba(255,0,255,0.1) 100%);
+  }
+  98% {
+    opacity: 0;
+    transform: translateX(1px);
+  }
+}
+
+.rgb-glitch {
+  animation: rgb-glitch-anim 0.3s ease-in-out infinite;
+}
+
+
+/* ── Scroll-down arrow ──────────────────────────────────────────── */
+@keyframes scroll-arrow-anim {
+  0%, 100% { transform: translateY(0); opacity: 0.3; }
+  50% { transform: translateY(8px); opacity: 0.8; }
+}
+
+.scroll-arrow {
+  width: 24px;
+  height: 24px;
+  border-right: 1px solid rgba(255,255,255,0.3);
+  border-bottom: 1px solid rgba(255,255,255,0.3);
+  transform: rotate(45deg);
+  animation: scroll-arrow-anim 2s ease-in-out infinite;
+}
+
+/* ── Portfolio cards ────────────────────────────────────────────── */
+.portfolio-card {
+  background: rgba(255,255,255,0.02);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 8px;
+  padding: 1.5rem;
+  transition: all 0.3s ease;
+}
+
+.portfolio-card:hover {
+  background: rgba(255,255,255,0.04);
+  border-color: rgba(255,255,255,0.12);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+}
+
+/* Yellow glowing shooting star - natural arc motion */
+@keyframes shooting-star-anim {
+  0% {
+    transform: translate(0, 0) rotate(-50deg) scaleX(-1);
+    opacity: 0;
+    filter: brightness(0.5);
+  }
+  8% {
+    opacity: 1;
+    filter: brightness(1);
+  }
+  50% {
+    transform: translate(55vw, -80vh) rotate(-50deg) scaleX(-1);
+    opacity: 1;
+    filter: brightness(1.2);
+  }
+  92% {
+    opacity: 1;
+    filter: brightness(1);
+  }
+  100% {
+    transform: translate(100vw, -150vh) rotate(-50deg) scaleX(-1);
+    opacity: 0;
+    filter: brightness(0.5);
+  }
+}
+
+.shooting-star {
+  position: absolute;
+  bottom: 5%;
+  left: 5%;
+  width: 4px;
+  height: 4px;
+  background: #ffd700;
+  border-radius: 50%;
+  animation: shooting-star-anim 12s ease-in-out infinite;
+  animation-delay: 5s;
+}
+
+
